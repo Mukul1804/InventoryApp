@@ -1,0 +1,47 @@
+{% extends "base_dashboard.html" %}
+{% block page_content %}
+
+<h2 class="mb-3">Edit Code</h2>
+
+<form method="post">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Reference No</label>
+      <input class="form-control" name="ref_no" value="{{ code.ref_no or '' }}">
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Code Type</label>
+      <select class="form-select" name="code_type" required>
+        {% for t in code_types %}
+          <option value="{{ t }}" {% if code.code_type == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Code</label>
+      <input class="form-control" name="code" value="{{ code.code }}" required>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Description</label>
+      <input class="form-control" name="description" value="{{ code.description or '' }}">
+    </div>
+
+    <div class="col-12">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
+               {% if code.is_active %}checked{% endif %}>
+        <label class="form-check-label" for="is_active">Active</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3 d-flex gap-2">
+    <button class="btn btn-dark" type="submit">Save changes</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('maint') }}">Cancel</a>
+  </div>
+</form>
+
+{% endblock %}

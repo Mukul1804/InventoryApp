@@ -1,0 +1,45 @@
+{% extends "base_dashboard.html" %}
+{% block page_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Customers</h2>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('reports_customers') }}">Open Customer Report</a>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th class="text-end">Orders</th>
+        <th class="text-end">Total spent</th>
+        <th>Last order</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><a href="{{ url_for('customer_detail', customer_id=r.id) }}">{{ r.name }}</a></td>
+        <td>{{ r.email or '-' }}</td>
+        <td>{{ r.phone or '-' }}</td>
+        <td class="text-end">{{ r.orders }}</td>
+        <td class="text-end">₹{{ '%.2f'|format(r.spent or 0) }}</td>
+        <td>{{ r.last_date.strftime('%Y-%m-%d %H:%M') if r.last_date else '-' }}</td>
+        <td class="text-end">
+          <a class="btn btn-outline-secondary btn-sm"
+             href="{{ url_for('customer_detail', customer_id=r.id) }}">View history</a>
+          <a class="btn btn-outline-primary btn-sm"
+             href="{{ url_for('customer_detail_export', customer_id=r.id) }}">Export CSV</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-center text-secondary py-4">No customers yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

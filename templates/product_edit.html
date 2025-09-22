@@ -1,0 +1,70 @@
+{% extends "base_dashboard.html" %}
+{% block page_content %}
+
+<h2 class="mb-3">Edit product</h2>
+
+<form method="post">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Product ID (SKU)</label>
+      <input type="text" name="sku" class="form-control" value="{{ p.sku }}" required>
+    </div>
+    <div class="col-md-8">
+      <label class="form-label">Product name</label>
+      <input type="text" name="name" class="form-control" value="{{ p.name }}" required>
+    </div>
+
+    <!-- Category from MaintCode -->
+    <div class="col-md-4">
+      <label class="form-label">Category</label>
+      <select name="category" class="form-select">
+        <option value="">—</option>
+        {% for c in cat_options %}
+          <option value="{{ c.code }}" {% if p.category == c.code %}selected{% endif %}>{{ c.code }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Size from MaintCode -->
+    <div class="col-md-4">
+      <label class="form-label">Size</label>
+      <select name="size" class="form-select">
+        <option value="">—</option>
+        {% for s in size_options %}
+          <option value="{{ s.code }}" {% if p.size == s.code %}selected{% endif %}>{{ s.code }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Color from MaintCode -->
+    <div class="col-md-4">
+      <label class="form-label">Color</label>
+      <select name="color" class="form-select">
+        <option value="">—</option>
+        {% for c in color_options %}
+          <option value="{{ c.code }}" {% if p.color == c.code %}selected{% endif %}>{{ c.code }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Items left</label>
+      <input type="number" name="on_hand" class="form-control" min="0" value="{{ p.on_hand }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Price (₹)</label>
+      <input type="number" name="price" class="form-control" min="0" step="0.01" value="{{ p.price }}">
+    </div>
+    <div class="col-md-8">
+      <label class="form-label">Photo URL</label>
+      <input type="url" name="photo_url" class="form-control" value="{{ p.photo_url or '' }}">
+    </div>
+  </div>
+
+  <div class="mt-4 d-flex gap-2">
+    <button type="submit" class="btn btn-dark">Save changes</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('products') }}">Cancel</a>
+  </div>
+</form>
+
+{% endblock %}

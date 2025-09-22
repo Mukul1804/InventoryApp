@@ -1,0 +1,189 @@
+{% extends "base_dashboard.html" %}
+{% block page_content %}
+
+<h2 class="mb-3">Checkout</h2>
+
+<form method="post" action="{{ url_for('sales') }}">
+  <!-- Customer -->
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <label class="form-label">Buyer name</label>
+      <input class="form-control" name="buyer_name" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Email (optional)</label>
+      <input type="email" class="form-control" name="buyer_email">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Phone (optional)</label>
+      <input class="form-control" name="buyer_phone">
+    </div>
+  </div>
+
+  <!-- Lines -->
+  <div class="table-responsive mb-2">
+    <table class="table table-bordered align-middle" id="cartTable">
+      <thead class="table-light">
+        <tr>
+          <th style="width:18%;">SKU</th>
+          <th>Name</th>
+          <th style="width:10%;">Size</th>
+          <th style="width:12%;">Color</th>
+          <th style="width:10%;">In stock</th>
+          <th style="width:10%;">Qty</th>
+          <th style="width:12%;">Price</th>
+          <th style="width:12%;">Line total</th>
+          <th style="width:60px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <!-- Pick by SKU -->
+          <td>
+            <select class="form-select sku" name="sku[]">
+              <option value="">— Select —</option>
+              {% for p in products %}
+              <option
+                value="{{ p.sku }}"
+                data-name="{{ p.name }}"
+                data-size="{{ p.size or '' }}"
+                data-color="{{ p.color or '' }}"
+                data-price="{{ '%.2f'|format(p.price) }}"
+                data-stock="{{ p.on_hand }}"
+              >{{ p.sku }}</option>
+              {% endfor %}
+            </select>
+          </td>
+
+          <!-- Auto-filled (display) -->
+          <td class="pname text-truncate"></td>
+          <td class="psize"></td>
+          <td class="pcolor"></td>
+
+          <td class="text-center stock">0</td>
+          <td><input type="number" class="form-control qty" name="qty[]" min="1" value="1"></td>
+          <td><input type="number" class="form-control price" name="price[]" min="0" step="0.01" value="0.00"></td>
+          <td class="line text-end">0.00</td>
+          <td class="text-center">
+            <button type="button" class="btn btn-outline-secondary btn-sm remove">−</button>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="7" class="text-end">Total</th>
+          <th id="grand" class="text-end">0.00</th>
+          <th></th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="button" id="addRow" class="btn btn-outline-dark">+ Add item</button>
+    <button type="submit" id="btnSubmit" class="btn btn-dark" disabled>Save / Place order</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('orders_export_csv') }}">Export all orders (CSV)</a>
+  </div>
+</form>
+
+<script>
+  const tbody = document.querySelector('#cartTable tbody');
+  const addBtn = document.getElementById('addRow');
+  const btnSubmit = document.getElementById('btnSubmit');
+
+  function fillFromSku(row){
+    const sel = row.querySelector('.sku');
+    const opt = sel.selectedOptions[0];
+    const nameCell  = row.querySelector('.pname');
+    const sizeCell  = row.querySelector('.psize');
+    const colorCell = row.querySelector('.pcolor');
+    const stockCell = row.querySelector('.stock');
+    const priceInp  = row.querySelector('.price');
+
+    if (!opt || !opt.value) {
+      nameCell.textContent = sizeCell.textContent = colorCell.textContent = '';
+      stockCell.textContent = '0';
+      if (!row.dataset.userPrice) priceInp.value = '0.00';
+      return;
+    }
+    nameCell.textContent  = opt.dataset.name || '';
+    sizeCell.textContent  = opt.dataset.size || '';
+    colorCell.textContent = opt.dataset.color || '';
+    stockCell.textContent = opt.dataset.stock || '0';
+    if (!row.dataset.userPrice) priceInp.value = opt.dataset.price || '0.00';
+  }
+
+  function recalcRow(row){
+    const qty   = parseFloat(row.querySelector('.qty').value || 0);
+    const price = parseFloat(row.querySelector('.price').value || 0);
+    row.querySelector('.line').textContent = (qty * price).toFixed(2);
+  }
+
+  function recalcGrand(){
+    let sum = 0;
+    tbody.querySelectorAll('.line').forEach(td => sum += parseFloat(td.textContent || 0));
+    document.getElementById('grand').textContent = sum.toFixed(2);
+  }
+
+  function checkStock(row){
+    const qty = parseFloat(row.querySelector('.qty').value || 0);
+    const stock = parseFloat(row.querySelector('.stock').textContent || 0);
+    row.querySelector('.qty').classList.toggle('is-invalid', qty > stock && stock >= 0);
+  }
+
+  function updateSubmitState(){
+    const anySelected = [...tbody.querySelectorAll('.sku')].some(s => s.value);
+    btnSubmit.disabled = !anySelected;
+  }
+
+  function wireRow(row){
+    const sel   = row.querySelector('.sku');
+    const qty   = row.querySelector('.qty');
+    const price = row.querySelector('.price');
+
+    sel.addEventListener('change', () => {
+      row.dataset.userPrice='';
+      fillFromSku(row);
+      recalcRow(row); recalcGrand();
+      checkStock(row); updateSubmitState();
+    });
+    qty.addEventListener('input',   () => { recalcRow(row); recalcGrand(); checkStock(row); });
+    price.addEventListener('input', () => { row.dataset.userPrice='1'; recalcRow(row); recalcGrand(); });
+
+    row.querySelector('.remove').addEventListener('click', () => {
+      if (tbody.rows.length > 1) { row.remove(); recalcGrand(); updateSubmitState(); }
+    });
+
+    // initial
+    fillFromSku(row); recalcRow(row); recalcGrand(); checkStock(row); updateSubmitState();
+  }
+
+  // first row
+  wireRow(tbody.rows[0]);
+
+  // add item rows
+  addBtn.addEventListener('click', () => {
+    const last = tbody.rows[tbody.rows.length - 1];
+    const clone = last.cloneNode(true);
+
+    // reset fields
+    clone.querySelector('.sku').selectedIndex = 0;
+    clone.querySelector('.pname').textContent = '';
+    clone.querySelector('.psize').textContent = '';
+    clone.querySelector('.pcolor').textContent = '';
+    clone.querySelector('.stock').textContent = '0';
+    clone.querySelector('.qty').value = 1;
+    clone.querySelector('.price').value = '0.00';
+    clone.querySelector('.line').textContent = '0.00';
+    clone.dataset.userPrice = '';
+
+    tbody.appendChild(clone);
+    wireRow(clone);
+  });
+</script>
+
+<style>
+  .is-invalid { border-color: #dc3545 !important; }
+</style>
+
+{% endblock %}

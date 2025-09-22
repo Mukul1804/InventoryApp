@@ -1,0 +1,99 @@
+{% extends "base_dashboard.html" %}
+{% block page_content %}
+
+<h2 class="mb-3">Maintenance Codes</h2>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Add / Update code</h5>
+        <form method="post" action="{{ url_for('maint') }}">
+          <div class="mb-2">
+            <label class="form-label">Reference No</label>
+            <input class="form-control" name="ref_no" placeholder="e.g. CAT-001">
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Code Type</label>
+            <select class="form-select" name="code_type" required>
+              <option value="" selected disabled>Choose type…</option>
+              {% for t in code_types %}
+                <option value="{{ t }}">{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Code</label>
+            <input class="form-control" name="code" placeholder="e.g. ANIME / BLACK / XL" required>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Description</label>
+            <input class="form-control" name="description" placeholder="Optional">
+          </div>
+
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="is_active" id="is_active" checked>
+            <label class="form-check-label" for="is_active">Active</label>
+          </div>
+
+          <button class="btn btn-dark" type="submit">Save</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    {% for t, items in codes_by_type.items() %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="text-secondary mb-2">{{ t }}</h6>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead class="table-light">
+              <tr>
+                <th style="width:120px;">Ref No</th>
+                <th style="width:220px;">Code</th>
+                <th>Description</th>
+                <th style="width:90px;">Active</th>
+                <th style="width:160px;" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in items %}
+              <tr>
+                <td>{{ c.ref_no or '-' }}</td>
+                <td><span class="badge bg-dark">{{ c.code }}</span></td>
+                <td>{{ c.description or '' }}</td>
+                <td>{{ 'Yes' if c.is_active else 'No' }}</td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-2">
+                    <a class="btn btn-outline-secondary btn-sm"
+                       href="{{ url_for('maint_edit', code_id=c.id) }}">
+                      Edit
+                    </a>
+                    <form method="post"
+                          action="{{ url_for('maint_delete', code_id=c.id) }}"
+                          onsubmit="return confirm('Delete {{ c.code_type }} → {{ c.code }}?');">
+                      <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" class="text-secondary text-center py-3">No codes yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

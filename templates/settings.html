@@ -1,0 +1,60 @@
+{% extends "base_dashboard.html" %}
+{% block page_content %}
+
+<h2 class="mb-3">Settings & Admin</h2>
+
+<div class="row g-3">
+  <!-- Left: Admin shortcuts -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="mb-3">Setup & Maintenance</h5>
+        <div class="d-grid gap-2">
+          <a class="btn btn-outline-dark" href="{{ url_for('maint') }}">
+            <i class="bi bi-tags"></i> Codes (categories, sizes, colors)
+          </a>
+          <a class="btn btn-outline-dark" href="{{ url_for('products_import') }}">
+            <i class="bi bi-upload"></i> Import products (CSV/XLSX)
+          </a>
+          <a class="btn btn-outline-dark" href="{{ url_for('products') }}">
+            <i class="bi bi-box-seam"></i> Manage products
+          </a>
+          <a class="btn btn-outline-dark" href="{{ url_for('inventory') }}">
+            <i class="bi bi-columns-gap"></i> Inventory adjustments
+          </a>
+          <a class="btn btn-outline-dark" href="{{ url_for('sales') }}">
+            <i class="bi bi-bag-check"></i> Staff Checkout (by SKU)
+          </a>
+          <a class="btn btn-outline-dark" href="{{ url_for('sell') }}">
+            <i class="bi bi-cart-check"></i> Public Sell (simple checkout)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Reports & Exports -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="mb-3">Reports & Exports</h5>
+        <div class="d-grid gap-2">
+          <a class="btn btn-outline-primary" href="{{ url_for('reports_customers') }}">
+            <i class="bi bi-people"></i> Customer Report (history by customer)
+          </a>
+          <a class="btn btn-outline-secondary" href="{{ url_for('orders_export_csv') }}">
+            <i class="bi bi-filetype-csv"></i> Export all orders (CSV)
+          </a>
+          <a class="btn btn-outline-secondary" href="{{ url_for('reports_customers_export_csv') }}">
+            <i class="bi bi-filetype-csv"></i> Export customer summary (CSV)
+          </a>
+          <a class="btn btn-outline-dark" href="{{ url_for('customers') }}">
+            <i class="bi bi-person-lines-fill"></i> Customers list (open a customer to see full history)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

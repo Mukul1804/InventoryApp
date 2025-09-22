@@ -1,0 +1,67 @@
+{% extends "base_dashboard.html" %}
+{% block page_content %}
+
+<h2 class="mb-3">Inventory</h2>
+
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th>SKU</th>
+        <th>Name</th>
+        <th class="text-center">On hand</th>
+        <th style="width:260px;">Receive (+)</th>
+        <th style="width:260px;">Ship (−)</th>
+        <th style="width:260px;">Adjust (±)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ p.sku }}</td>
+        <td>{{ p.name }}</td>
+        <td class="text-center">
+          <span class="badge {{ 'bg-danger' if p.on_hand <= (p.reorder_point or 0) else 'bg-secondary' }}">
+            {{ p.on_hand }}
+          </span>
+        </td>
+
+        <!-- Receive -->
+        <td>
+          <form method="post" action="{{ url_for('inventory_receive') }}" class="d-flex gap-2">
+            <input type="hidden" name="product_id" value="{{ p.id }}">
+            <input type="number" name="qty" min="1" class="form-control form-control-sm" placeholder="Qty">
+            <button class="btn btn-success btn-sm" type="submit">Receive</button>
+          </form>
+        </td>
+
+        <!-- Ship -->
+        <td>
+          <form method="post" action="{{ url_for('sales_ship') }}" class="d-flex gap-2">
+            <input type="hidden" name="product_id" value="{{ p.id }}">
+            <input type="number" name="qty" min="1" class="form-control form-control-sm" placeholder="Qty">
+            <button class="btn btn-outline-danger btn-sm" type="submit">Ship</button>
+          </form>
+        </td>
+
+        <!-- Adjust -->
+        <td>
+          <form method="post" action="{{ url_for('inventory_adjust') }}" class="d-flex gap-2">
+            <input type="hidden" name="product_id" value="{{ p.id }}">
+            <input type="number" name="delta" class="form-control form-control-sm" placeholder="+/-">
+            <button class="btn btn-outline-secondary btn-sm" type="submit">Adjust</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="7" class="text-center text-secondary py-4">No products yet.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

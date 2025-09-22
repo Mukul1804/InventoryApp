@@ -1,0 +1,65 @@
+{% extends "base_dashboard.html" %}
+{% block page_content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Invoice #{{ order.id }}</h2>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('orders_export_csv') }}">Export all orders (CSV)</a>
+    <button class="btn btn-dark btn-sm" onclick="window.print()">Print / Save PDF</button>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <div class="fw-semibold">Billed To</div>
+      <div>{{ customer.name }}</div>
+      {% if customer.email %}<div>{{ customer.email }}</div>{% endif %}
+      {% if customer.phone %}<div>{{ customer.phone }}</div>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <div><span class="fw-semibold">Date:</span> {{ order.order_date.strftime('%Y-%m-%d %H:%M') }}</div>
+      <div><span class="fw-semibold">Status:</span> {{ order.status }}</div>
+      <div><span class="fw-semibold">Total:</span> ₹{{ '%.2f'|format(order.total_amount) }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-bordered align-middle">
+    <thead class="table-light">
+      <tr>
+        <th style="width:18%;">SKU</th>
+        <th>Product</th>
+        <th style="width:10%;" class="text-end">Qty</th>
+        <th style="width:14%;" class="text-end">Price</th>
+        <th style="width:16%;" class="text-end">Line total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+      <tr>
+        <td>{{ it.product.sku if it.product else '' }}</td>
+        <td>{{ it.product.name if it.product else '' }}</td>
+        <td class="text-end">{{ it.qty }}</td>
+        <td class="text-end">₹{{ '%.2f'|format(it.price_each) }}</td>
+        <td class="text-end">₹{{ '%.2f'|format(it.line_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th colspan="4" class="text-end">Grand Total</th>
+        <th class="text-end">₹{{ '%.2f'|format(order.total_amount) }}</th>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<style>
+@media print { .sidebar, .topbar, .btn, a { display:none !important; } body { background:#fff; } }
+</style>
+
+{% endblock %}
